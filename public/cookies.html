@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cookie Manager - Update AccessTool Cookies</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .status {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .status.valid {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            display: block;
+        }
+
+        .status.invalid {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            display: block;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 4px solid #667eea;
+        }
+
+        .instructions h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .instructions ol {
+            margin-left: 20px;
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .instructions code {
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍪 Cookie Manager</h1>
+        <p class="subtitle">Auto-login for AccessTool & Toolzbuy - Real keyword data के लिए!</p>
+
+        <div id="status" class="status"></div>
+
+        <div class="instructions">
+            <h3>🤖 AUTO-LOGIN (Both Platforms!):</h3>
+            <p style="margin-bottom: 10px; color: #333;"><strong>अब दोनों platforms के लिए available!</strong></p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                <div style="padding: 15px; background: #f8f4ff; border-radius: 8px; border-left: 4px solid #764ba2;">
+                    <strong style="color: #764ba2;">🟣 AccessTool</strong><br>
+                    <small style="color: #666;">✅ Fully Automatic<br>आपको कुछ नहीं करना</small>
+                </div>
+                <div style="padding: 15px; background: #f0f8ff; border-radius: 8px; border-left: 4px solid #4693ff;">
+                    <strong style="color: #4693ff;">🔵 Toolzbuy</strong><br>
+                    <small style="color: #666;">⚠️ Semi-Automatic<br>CAPTCHA solve करना होगा</small>
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px; margin-bottom: 30px;">
+                <button type="button" onclick="showAutoLogin()" class="btn-primary" style="padding: 12px 24px; font-size: 18px;">
+                    🚀 Start Login (Choose Platform)
+                </button>
+            </div>
+            
+            <hr style="border: none; border-top: 1px solid #dee2e6; margin: 30px 0;">
+            
+            <h3>📝 Manual Cookie Update:</h3>
+            <p style="margin-bottom: 15px; padding: 10px; background: #fff3cd; border-left: 4px solid #ffc107; border-radius: 4px; font-size: 14px;">
+                <strong>💡 For Toolzbuy users:</strong> Toolzbuy requires manual cookie update due to Cloudflare protection.
+            </p>
+            <ol>
+                <li>Open <code>https://semrush.toolzaccess.in</code> or <code>https://app.toolzbuy.com</code></li>
+                <li>Log in to your account</li>
+                <li>Press <code>F12</code> → Go to <strong>Application</strong> tab</li>
+                <li>Click <strong>Cookies</strong> → Select your domain</li>
+                <li>Copy the values for: <code>PHPSESSID</code>, <code>lux_uid</code>, <code>GCLB</code> (AccessTool) या <code>connect.sid</code> (Toolzbuy)</li>
+                <li>Paste them below and click <strong>Update Cookies</strong></li>
+            </ol>
+        </div>
+
+        <form id="cookieForm">
+            <div class="form-group">
+                <label for="PHPSESSID">PHPSESSID *</label>
+                <input type="text" id="PHPSESSID" name="PHPSESSID" 
+                       placeholder="e.g., 2pacu1sv1hp726b5nm9q87k7o0" required>
+            </div>
+
+            <div class="form-group">
+                <label for="lux_uid">lux_uid *</label>
+                <input type="text" id="lux_uid" name="lux_uid" 
+                       placeholder="e.g., 176111025436262146" required>
+            </div>
+
+            <div class="form-group">
+                <label for="GCLB">GCLB *</label>
+                <input type="text" id="GCLB" name="GCLB" 
+                       placeholder="e.g., CLrnxb7WysWiFhAD" required>
+            </div>
+
+            <div class="form-group">
+                <label for="PHPSESSID_SEMRUSH">PHPSESSID_SEMRUSH (optional)</label>
+                <input type="text" id="PHPSESSID_SEMRUSH" name="PHPSESSID_SEMRUSH" 
+                       placeholder="For semrush1.accesstool.in (optional)">
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="btn-primary" id="submitBtn">
+                    Update Cookies
+                </button>
+                <button type="button" class="btn-secondary" onclick="checkStatus()">
+                    Check Status
+                </button>
+            </div>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Processing...</p>
+        </div>
+
+        <div class="success-message" id="successMessage"></div>
+
+        <a href="/" class="back-link">← Back to Home</a>
+    </div>
+
+    <!-- Auto-Login Modal -->
+    <div id="autoLoginModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: white; padding: 40px; border-radius: 20px; max-width: 550px; width: 90%;">
+            <h2 style="margin-bottom: 15px;">🚀 Auto-Login Setup</h2>
+            <p style="margin-bottom: 20px; color: #333; font-weight: 600;">Select Platform & Enter Credentials:</p>
+            
+            <!-- Platform Selection -->
+            <div class="form-group">
+                <label style="margin-bottom: 10px;">Choose Platform:</label>
+                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <button type="button" onclick="selectPlatform('accesstool')" id="btn-accesstool" style="flex: 1; padding: 12px; border: 2px solid #764ba2; background: #764ba2; color: white; border-radius: 8px; cursor: pointer; font-weight: 600;">
+                        🟣 AccessTool
+                    </button>
+                    <button type="button" onclick="selectPlatform('toolzbuy')" id="btn-toolzbuy" style="flex: 1; padding: 12px; border: 2px solid #ddd; background: white; color: #666; border-radius: 8px; cursor: pointer; font-weight: 600;">
+                        🔵 Toolzbuy
+                    </button>
+                </div>
+            </div>
+
+            <!-- Platform Instructions -->
+            <div id="instructions-accesstool" style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #764ba2;">
+                <strong>✅ AccessTool - Fully Automatic</strong><br>
+                <small style="color: #666;">
+                • Browser automatically खोलेगा<br>
+                • Automatic login होगा<br>
+                • Cookies automatic save होंगे<br>
+                • आपको कुछ नहीं करना!
+                </small>
+            </div>
+
+            <div id="instructions-toolzbuy" style="display: none; margin-bottom: 20px; padding: 15px; background: #fff3cd; border-radius: 8px; border-left: 4px solid #ffc107;">
+                <strong>⚠️ Toolzbuy - Semi-Automatic</strong><br>
+                <small style="color: #666;">
+                • Browser खुलेगा<br>
+                • आपको <strong>CAPTCHA solve</strong> करना होगा<br>
+                • फिर email/password enter करें<br>
+                • System automatic cookies save करेगा<br>
+                • Time limit: 3 minutes
+                </small>
+            </div>
+            
+            <div class="form-group">
+                <label for="autoEmail">Email</label>
+                <input type="email" id="autoEmail" placeholder="your@email.com" required style="padding: 12px 15px; border: 2px solid #e9ecef; border-radius: 8px; font-size: 14px; transition: border-color 0.3s; width: 100%;">
+            </div>
+            
+            <div class="form-group">
+                <label for="autoPassword">Password</label>
+                <input type="password" id="autoPassword" placeholder="Your password" required style="padding: 12px 15px; border: 2px solid #e9ecef; border-radius: 8px; font-size: 14px; transition: border-color 0.3s; width: 100%;">
+            </div>
+            
+            <div class="button-group">
+                <button type="button" onclick="saveCredentialsAndLogin()" class="btn-primary" id="loginButton">
+                    Start Login
+                </button>
+                <button type="button" onclick="hideAutoLogin()" class="btn-secondary">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Track selected platform
+        let selectedPlatform = 'accesstool';
+
+        // Check cookie status on load
+        window.addEventListener('load', checkStatus);
+
+        // Platform selection
+        function selectPlatform(platform) {
+            selectedPlatform = platform;
+            
+            // Update button styles
+            const btnAccesstool = document.getElementById('btn-accesstool');
+            const btnToolzbuy = document.getElementById('btn-toolzbuy');
+            const instAccesstool = document.getElementById('instructions-accesstool');
+            const instToolzbuy = document.getElementById('instructions-toolzbuy');
+            
+            if (platform === 'accesstool') {
+                btnAccesstool.style.border = '2px solid #764ba2';
+                btnAccesstool.style.background = '#764ba2';
+                btnAccesstool.style.color = 'white';
+                
+                btnToolzbuy.style.border = '2px solid #ddd';
+                btnToolzbuy.style.background = 'white';
+                btnToolzbuy.style.color = '#666';
+                
+                instAccesstool.style.display = 'block';
+                instToolzbuy.style.display = 'none';
+            } else {
+                btnToolzbuy.style.border = '2px solid #4693ff';
+                btnToolzbuy.style.background = '#4693ff';
+                btnToolzbuy.style.color = 'white';
+                
+                btnAccesstool.style.border = '2px solid #ddd';
+                btnAccesstool.style.background = 'white';
+                btnAccesstool.style.color = '#666';
+                
+                instAccesstool.style.display = 'none';
+                instToolzbuy.style.display = 'block';
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('cookieForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const loading = document.getElementById('loading');
+            const successMessage = document.getElementById('successMessage');
+            
+            // Get form data
+            const formData = {
+                PHPSESSID: document.getElementById('PHPSESSID').value.trim(),
+                lux_uid: document.getElementById('lux_uid').value.trim(),
+                GCLB: document.getElementById('GCLB').value.trim(),
+                PHPSESSID_SEMRUSH: document.getElementById('PHPSESSID_SEMRUSH').value.trim()
+            };
+
+            // Show loading
+            submitBtn.disabled = true;
+            loading.classList.add('active');
+            successMessage.classList.remove('show');
+
+            try {
+                const response = await fetch('/api/update-cookies', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    successMessage.textContent = `✓ ${result.message} Cookies are ${result.isValid ? 'VALID' : 'INVALID'}`;
+                    successMessage.classList.add('show');
+                    
+                    // Update status
+                    setTimeout(checkStatus, 1000);
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('Error updating cookies: ' + error.message);
+            } finally {
+                submitBtn.disabled = false;
+                loading.classList.remove('active');
+            }
+        });
+
+        // Check cookie status
+        async function checkStatus() {
+            const statusDiv = document.getElementById('status');
+            
+            try {
+                const response = await fetch('/api/cookie-status');
+                const result = await response.json();
+
+                if (result.success) {
+                    statusDiv.className = `status ${result.isValid ? 'valid' : 'invalid'}`;
+                    statusDiv.innerHTML = `
+                        <strong>${result.isValid ? '✓ Cookies are VALID' : '⚠ Cookies are INVALID or EXPIRED'}</strong><br>
+                        Last checked: ${result.lastCheck ? new Date(result.lastCheck).toLocaleString() : 'Never'}<br>
+                        PHPSESSID: ${result.cookies.PHPSESSID}<br>
+                        lux_uid: ${result.cookies.lux_uid}<br>
+                        GCLB: ${result.cookies.GCLB}
+                    `;
+                }
+            } catch (error) {
+                console.error('Error checking status:', error);
+            }
+        }
+
+        // Show auto-login modal
+        function showAutoLogin() {
+            document.getElementById('autoLoginModal').style.display = 'flex';
+        }
+
+        // Hide auto-login modal
+        function hideAutoLogin() {
+            document.getElementById('autoLoginModal').style.display = 'none';
+        }
+
+        // Save credentials and trigger auto-login
+        async function saveCredentialsAndLogin() {
+            const email = document.getElementById('autoEmail').value.trim();
+            const password = document.getElementById('autoPassword').value;
+            const loading = document.getElementById('loading');
+            const successMessage = document.getElementById('successMessage');
+
+            if (!email || !password) {
+                alert('Please enter both email and password');
+                return;
+            }
+
+            loading.classList.add('active');
+            successMessage.classList.remove('show');
+
+            try {
+                if (selectedPlatform === 'accesstool') {
+                    // AccessTool - Fully automatic login
+                    
+                    // First, save credentials
+                    const saveResponse = await fetch('/api/save-credentials', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ email, password })
+                    });
+
+                    const saveResult = await saveResponse.json();
+
+                    if (!saveResult.success) {
+                        throw new Error(saveResult.error);
+                    }
+
+                    // Then trigger auto-login
+                    successMessage.innerHTML = `
+                        <strong>⏳ AccessTool Auto-Login Started...</strong><br>
+                        <small>
+                        • Browser खुलेगा (कृपया बंद मत करें)<br>
+                        • Automatic login हो रहा है...<br>
+                        • Cookies fetch हो रहे हैं...<br>
+                        <br>
+                        This may take 30-60 seconds. Please wait... 🕐
+                        </small>
+                    `;
+                    successMessage.classList.add('show');
+
+                    const loginResponse = await fetch('/api/auto-login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        }
+                    });
+
+                    const loginResult = await loginResponse.json();
+
+                    if (loginResult.success) {
+                        successMessage.innerHTML = `
+                            <strong>✅ SUCCESS!</strong><br>
+                            ${loginResult.message}<br>
+                            Found ${loginResult.cookiesCount} cookies!<br>
+                            <br>
+                            <strong style="color: #28a745;">🎉 अब आपका keyword research काम करेगा!</strong>
+                        `;
+                        hideAutoLogin();
+                        
+                        // Update status
+                        setTimeout(checkStatus, 1000);
+                    } else {
+                        successMessage.innerHTML = `
+                            <strong style="color: #dc3545;">❌ Auto-login failed</strong><br>
+                            Error: ${loginResult.error}<br>
+                            <br>
+                            <small>Please try manual cookie update instead, or check if your credentials are correct.</small>
+                        `;
+                    }
+                } else {
+                    // Toolzbuy - Semi-automatic login
+                    successMessage.innerHTML = `
+                        <strong>⏳ Toolzbuy Semi-Automatic Login Starting...</strong><br>
+                        <small>
+                        <br>
+                        <strong style="color: #dc3545;">👤 IMPORTANT - Manual Actions Required:</strong><br>
+                        <br>
+                        1. ✅ Browser will open<br>
+                        2. ⚠️ <strong>Solve the CAPTCHA</strong><br>
+                        3. 📝 Enter your email: ${email}<br>
+                        4. 🔐 Enter your password<br>
+                        5. 🚀 Click login button<br>
+                        6. ⏳ Wait for dashboard<br>
+                        <br>
+                        ⚠️ Don't close browser! Time limit: 3 minutes<br>
+                        System will auto-save cookies after login ✅
+                        </small>
+                    `;
+                    successMessage.classList.add('show');
+
+                    const loginResponse = await fetch('/api/toolzbuy-login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ email, password })
+                    });
+
+                    const loginResult = await loginResponse.json();
+
+                    if (loginResult.success) {
+                        successMessage.innerHTML = `
+                            <strong>✅ TOOLZBUY LOGIN SUCCESS!</strong><br>
+                            ${loginResult.message}<br>
+                            Found ${loginResult.cookiesCount} cookies!<br>
+                            <br>
+                            <strong style="color: #28a745;">🎉 Perfect! अब Toolzbuy data आएगा!</strong>
+                        `;
+                        hideAutoLogin();
+                        
+                        // Update status
+                        setTimeout(checkStatus, 1000);
+                    } else {
+                        successMessage.innerHTML = `
+                            <strong style="color: #dc3545;">❌ Toolzbuy login failed</strong><br>
+                            Error: ${loginResult.error}<br>
+                            <br>
+                            <small>Did you solve CAPTCHA and login within 3 minutes? Please try again or use manual cookie update.</small>
+                        `;
+                    }
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                loading.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>
+

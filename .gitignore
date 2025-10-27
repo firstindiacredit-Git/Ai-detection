@@ -1,0 +1,17 @@
+# Sensitive files - DO NOT COMMIT
+cookies.json
+credentials.json
+
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+config.env
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
